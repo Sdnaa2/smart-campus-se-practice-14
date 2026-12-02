@@ -82,7 +82,7 @@ export function validateAvailabilityInput(
     return {
       ok: false,
       reasonCode: 'INVALID_DURATION',
-      message: `Duration (${parsedDuration} min) exceeds the maximum allowed limit of ${MAX_DURATION_MINUTES} minutes.`,
+      message: `Invalid duration (${parsedDuration} min): maximum booking length is ${MAX_DURATION_MINUTES} minutes (2 hours). Please enter a whole number between ${MIN_DURATION_MINUTES} and ${MAX_DURATION_MINUTES} minutes.`,
     };
   }
 
