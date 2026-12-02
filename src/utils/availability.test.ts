@@ -181,3 +181,83 @@ describe('Practice #12/#13 Shared Contract — Identical Tests T1–T8', () => {
     expect(res.reasonCode).toBe('DAY_BOUNDARY_EXCEEDED');
   });
 });
+
+describe('Issue #1 & #2 Regression Suite — Duration Boundaries (0, 120, 121 min) & AC Integrity', () => {
+  it('duration = 0 min is rejected with INVALID_DURATION and null interval without mutating bookings', () => {
+    const snapshotBefore = JSON.stringify(AURORA_BOOKINGS);
+    const res = evaluateRoomAvailability({
+      roomId: AURORA.id,
+      roomName: AURORA.name,
+      roomBlocked: false,
+      startTime: '12:30',
+      durationMinutes: 0,
+      currentTimeMinutes: CURRENT_TIME_MINUTES,
+      existingBookings: AURORA_BOOKINGS,
+    });
+
+    expect(res.available).toBe(false);
+    expect(res.reasonCode).toBe('INVALID_DURATION');
+    expect(res.interval).toBeNull();
+    expect(res.message).toBe('Duration (0 min) must be greater than 0 minutes.');
+    expect(JSON.stringify(AURORA_BOOKINGS)).toBe(snapshotBefore);
+  });
+
+  it('duration = 120 min (exact upper boundary, 12:00–14:00 touching adjacent bookings) is Available', () => {
+    const snapshotBefore = JSON.stringify(AURORA_BOOKINGS);
+    const res = evaluateRoomAvailability({
+      roomId: AURORA.id,
+      roomName: AURORA.name,
+      roomBlocked: false,
+      startTime: '12:00',
+      durationMinutes: 120,
+      currentTimeMinutes: CURRENT_TIME_MINUTES,
+      existingBookings: AURORA_BOOKINGS,
+    });
+
+    expect(res.available).toBe(true);
+    expect(res.reasonCode).toBe('AVAILABLE');
+    expect(res.interval).toEqual({ start: 720, end: 840 });
+    expect(res.message).toBe('Aurora Hall is available from 12:00 to 14:00 (120 min).');
+    expect(JSON.stringify(AURORA_BOOKINGS)).toBe(snapshotBefore);
+  });
+
+  it('duration = 121 min returns the improved actionable validation message (Issue #1 & #2)', () => {
+    const snapshotBefore = JSON.stringify(AURORA_BOOKINGS);
+    const res = evaluateRoomAvailability({
+      roomId: AURORA.id,
+      roomName: AURORA.name,
+      roomBlocked: false,
+      startTime: '12:30',
+      durationMinutes: 121,
+      currentTimeMinutes: CURRENT_TIME_MINUTES,
+      existingBookings: AURORA_BOOKINGS,
+    });
+
+    expect(res.available).toBe(false);
+    expect(res.reasonCode).toBe('INVALID_DURATION');
+    expect(res.interval).toBeNull();
+    expect(res.message).toBe(
+      'Invalid duration (121 min): maximum booking length is 120 minutes (2 hours). Please enter a whole number between 1 and 120 minutes.'
+    );
+    expect(JSON.stringify(AURORA_BOOKINGS)).toBe(snapshotBefore);
+  });
+
+  it('string duration "121" from UI form input produces the exact same improved validation message', () => {
+    const res = evaluateRoomAvailability({
+      roomId: AURORA.id,
+      roomName: AURORA.name,
+      roomBlocked: false,
+      startTime: '12:30',
+      durationMinutes: '121',
+      currentTimeMinutes: CURRENT_TIME_MINUTES,
+      existingBookings: AURORA_BOOKINGS,
+    });
+
+    expect(res.available).toBe(false);
+    expect(res.reasonCode).toBe('INVALID_DURATION');
+    expect(res.interval).toBeNull();
+    expect(res.message).toBe(
+      'Invalid duration (121 min): maximum booking length is 120 minutes (2 hours). Please enter a whole number between 1 and 120 minutes.'
+    );
+  });
+});
