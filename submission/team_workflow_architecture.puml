@@ -1,0 +1,70 @@
+@startuml SmartCampus_TeamWorkflow_P14
+title Smart Campus Room Availability Checker — Team Workflow, Review Gates & Background-Agent Architecture (SE Practice #13 / #14)
+
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #334155
+skinparam BoxPadding 12
+
+actor "Author\n(Kalenuly Bekzat / @Sdnaa2)" as Author #DBEAFE
+actor "Human Reviewer\n(Akzhigitov Abilkaiyr / @MidNaiT02)" as Reviewer #DCFCE7
+
+box "GitHub Collaboration Platform (Sdnaa2/smart-campus-se-practice-14)" #F8FAFC
+  participant "GitHub Issues\n(#1 Validation, #2 Tests)" as Issues #FEF3C7
+  participant "Feature Branch\nfix/duration-feedback" as Branch #E0E7FF
+  participant "GitHub Actions CI\n(vitest, tsc, eslint, build)" as CI #E0F2FE
+  participant "Pull Request #3\n(Diff + Checks + Discussion)" as PR #EDE9FE
+  participant "Protected Main Branch\n+ GitHub Pages Live Demo" as Main #DCFCE7
+end box
+
+box "AI Governance Layer (Read-Only / Sandboxed)" #FFF7ED
+  participant "Multi-Agent AI Reviewer\n(Security / Perf / Test)" as AIRev #FFEDD5
+  participant "Hypothetical Background Agent\n(Issue #2 — Sandboxed)" as BgAgent #FEE2E2
+end box
+
+== Task #01 & #02: Reproducible Baseline & Issue Triage ==
+Author -> Main : Baseline commit e391b83 (README, .gitignore, CI, 50/50 tests)
+Author -> Issues : Create Issue #1 (duration > 120 feedback)\n& Issue #2 (121-min regression test)
+Issues -> Issues : Assign owners, add labels, cross-link #1 <-> #2
+
+== Task #03 & #04: Isolated Feature Branch & Local Verification ==
+Author -> Branch : git checkout -b fix/duration-feedback
+Author -> Branch : Minimal edit in src/utils/validation.ts (a3968d3, Refs #1)
+Author -> Branch : Add 0, 120, 121-min boundary tests in\nsrc/utils/availability.test.ts (722a3d0, Refs #2)
+Author -> Branch : Local gates pass (54/54 tests, tsc, eslint, build)\n+ Before/After UI screenshots captured
+
+== Task #05: Pull Request & Automated CI Gate ==
+Author -> PR : Open PR #3 (Closes #1, Closes #2)\nRequest review from Teammate (no self-approval)
+PR -> CI : Trigger CI Verification workflow
+CI --> PR : All automated checks PASS (54/54 tests, 0 errors)
+
+== Task #07 & #08: Read-Only AI Review & Bounded Agent Spec ==
+PR -> AIRev : Inspect PR #3 unified diff (read-only)
+AIRev --> Author : Findings (Security, Performance, Test)\nwith file:line evidence & severity
+Author -> Author : Independently verify every AI claim\n(Confirmed / Unverified / Unsupported)
+note right of BgAgent
+  Task #08 Safeguards (Issue #2):
+  • Allowlisted files & commands only
+  • Zero secrets / production DB / deploy
+  • No direct push/merge to main
+  • Returns branch + diff + test logs + PR
+  • Mandatory human approval + git revert rollback
+end note
+
+== Task #06 & #09: Human Code Review Gate & Safe Merge ==
+Reviewer -> PR : Inspect diff against AC1–AC6
+Reviewer -> PR : Leave 2 substantive comments & APPROVE\n(1: active validator check; 2: "0" & "120" string tests)
+Author -> Branch : Push 5841701 ("0" & "120" string tests; 56/56 pass)
+Author -> PR : Reply with grep proof & commit 5841701
+PR -> CI : Re-run CI Verification on 5841701
+CI --> PR : All automated checks PASS (56/56 tests, 0 errors)
+alt All Gates Satisfied (CI Green + Human Approval)
+  Author -> Main : Merge PR #3 (commit bf2b520; auto-closes #1 & #2)
+  Main -> Main : Deploy live demo via GitHub Pages (run 46823622766)
+else Any Gate Fails
+  Reviewer -> PR : Request Changes / NO MERGE
+  note over PR : Keep PR open and document blocker
+end
+
+@enduml

@@ -55,3 +55,15 @@ npm run preview
 4. Run `npm test && npm run typecheck && npm run lint && npm run build` locally before opening a Pull Request.
 5. Open a PR linking issues (`Closes #1`, `Closes #2`), attach before/after evidence, wait for green CI checks, and request review from a teammate (**never self-approve**).
 6. Merge only after all review comments are resolved and human approval is recorded.
+
+## Practice #14 Submission Artifacts & Live Links
+
+- **Live Demo (GitHub Pages):** https://sdnaa2.github.io/smart-campus-se-practice-14/
+- **Issues (Closed via PR #3):** [#1](https://github.com/Sdnaa2/smart-campus-se-practice-14/issues/1) (duration > 120 feedback), [#2](https://github.com/Sdnaa2/smart-campus-se-practice-14/issues/2) (0/120/121 regression tests)
+- **Merged Pull Request:** [PR #3](https://github.com/Sdnaa2/smart-campus-se-practice-14/pull/3) (reviewed & approved by `@MidNaiT02`, Akzhigitov Abilkaiyr `24B032188`)
+- **Commit Traceability:** Baseline `e391b83` → Feature commits `a3968d3`, `722a3d0`, `5841701` → Merge `bf2b520`
+- **Full Report:** [`submission/P14_Kalenuly_Bekzat_24B031047_Report.pdf`](submission/P14_Kalenuly_Bekzat_24B031047_Report.pdf) | [`submission/P14_Kalenuly_Bekzat_24B031047_Report.html`](submission/P14_Kalenuly_Bekzat_24B031047_Report.html)
+- **AI Multi-Agent Review Log (Task #07):** [`submission/reports/AI_Review_Log.md`](submission/reports/AI_Review_Log.md)
+- **Background-Agent Safeguards Plan (Task #08):** [`submission/reports/Background_Agent_Task_Spec.md`](submission/reports/Background_Agent_Task_Spec.md)
+- **PlantUML Workflow Diagram:** [`submission/team_workflow_architecture.puml`](submission/team_workflow_architecture.puml)
+- **Verification Screenshots (10 captures):** [`submission/screenshots/`](submission/screenshots/)
